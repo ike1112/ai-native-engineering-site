@@ -40,6 +40,7 @@ function ensureArray(value) {
 }
 
 const WORDS_PER_MINUTE = 220;
+const CJK_WORDS_PER_MINUTE = 400; // Chinese/Japanese/Korean read faster when counted by character
 
 // Estimate reading time from the body's word count. Strips code, images, link
 // URLs, and HTML so only readable prose is counted. Always derived, never typed.
@@ -50,8 +51,24 @@ function computeReadTime(markdown) {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links -> keep text, drop url
     .replace(/<[^>]+>/g, ' '); // raw HTML tags
+
+  // Count CJK characters (Chinese, Japanese, Korean)
+  const cjkMatch = text.match(/[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]/g);
+  const cjkCharCount = cjkMatch ? cjkMatch.length : 0;
+
+  // Count words (space-separated)
   const words = text.split(/\s+/).filter(Boolean).length;
-  const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+
+  // Calculate reading time: use CJK rate for CJK characters, standard rate for English words
+  let totalMinutes = 0;
+  if (cjkCharCount > 0) {
+    totalMinutes += cjkCharCount / CJK_WORDS_PER_MINUTE;
+  }
+  if (words > 0) {
+    totalMinutes += words / WORDS_PER_MINUTE;
+  }
+
+  const minutes = Math.max(1, Math.round(totalMinutes));
   return `${minutes} min read`;
 }
 

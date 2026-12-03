@@ -105,33 +105,60 @@ export default function App() {
 
         {/* HOME */}
         {activeTab === 'home' && (
-          <section className="py-20">
-            <div className="text-faint text-[11px] uppercase tracking-[0.2em] mb-5">
-              Public Engineering Notebook
-            </div>
-            <h1 className="font-serif font-semibold text-5xl sm:text-6xl leading-[1.05] tracking-tight text-ink">
-              {RESUME_DATA.name}
-            </h1>
-            <div className="mt-6 max-w-[34em] space-y-4">
-              <p className="font-serif italic text-2xl text-ink/90">
-                Engineer. Systems thinker. Writing from real project work.
+          <>
+            {/* Header Section */}
+            <section className="py-16 sm:py-20">
+              <div className="text-faint text-[11px] tracking-[0.2em] mb-5">
+                Personal Notebook
+              </div>
+              <h1 className="font-serif font-semibold text-5xl sm:text-6xl leading-[1.05] tracking-tight text-ink">
+                {RESUME_DATA.name}
+              </h1>
+              <p className="font-serif italic text-xl sm:text-2xl text-ink/90 mt-5">
+                Working, learning, and thinking in the age of AI.
               </p>
-              <p className="font-serif text-lg text-muted leading-relaxed">
-                I write about how building with AI changes engineering work in practice.
+              <p className="font-serif text-lg text-muted leading-relaxed mt-5 max-w-[36em]">
+                I'm a software engineer exploring how AI is changing the way we work, learn, think, and live. This is where I document my experiences, observations, and evolving perspectives.
               </p>
-            </div>
-            <p className="font-serif text-lg text-muted mt-5 leading-relaxed max-w-[34em]">
-              This notebook documents real projects, verification work, reliability lessons,
-              system understanding, and the engineering judgment behind what I build.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-faint">
-              <span>{RESUME_DATA.location}</span>
-              <span>—</span>
-              <a href={`mailto:${RESUME_DATA.email}`} className="text-accent font-medium hover:underline">
-                {RESUME_DATA.email}
-              </a>
-            </div>
-          </section>
+            </section>
+
+            {/* Latest Writing Section */}
+            <section className="py-12 border-t border-line">
+              <div className="mb-10">
+                <div className="flex justify-between items-baseline mb-6">
+                  <h2 className="font-serif font-semibold text-2xl text-ink">Latest writing</h2>
+                  <a
+                    href={browserPathForRoute('articles', basePath)}
+                    onClick={(event) => onNavClick(event, 'articles')}
+                    className="text-sm text-accent font-medium hover:underline cursor-pointer"
+                  >
+                    All articles →
+                  </a>
+                </div>
+                
+                {NOTES_DATA.slice(0, 2).map((note) => (
+                  <article
+                    key={note.id}
+                    className="mb-10 pb-10 border-b border-line last:border-b-0 last:mb-0 last:pb-0 cursor-pointer group"
+                    onClick={() => navigateTo('articles')}
+                  >
+                    <div className="text-[11px] font-semibold tracking-[0.12em] text-accent">
+                      {note.category}
+                    </div>
+                    <h3 className="font-serif font-semibold text-2xl sm:text-3xl leading-[1.15] tracking-tight text-ink mt-2 group-hover:text-accent transition-colors">
+                      {note.title}
+                    </h3>
+                    <div className="text-[12px] uppercase tracking-wider text-faint mt-2">
+                      {fmtDate(note.date)}
+                    </div>
+                    <p className="font-serif text-base text-muted leading-relaxed mt-3">
+                      {note.summary}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </>
         )}
 
         {/* ARTICLES */}
@@ -146,14 +173,14 @@ export default function App() {
                       onClick={() => setExpandedNoteId(isExpanded ? null : note.id)}
                       className="w-full text-left cursor-pointer focus:outline-none group"
                     >
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
+                      <div className="text-[11px] font-semibold tracking-[0.12em] text-accent">
                         {note.category}
                       </div>
-                      <h1 className="font-serif font-semibold text-[32px] sm:text-[44px] leading-[1.12] tracking-tight text-ink mt-3 group-hover:text-accent transition-colors">
+                      <h1 className="font-serif font-semibold text-2xl sm:text-3xl leading-[1.12] tracking-tight text-ink mt-3 group-hover:text-accent transition-colors">
                         {note.title}
                       </h1>
-                      <div className="text-[12px] uppercase tracking-wider text-faint mt-3">
-                        {fmtDate(note.date)} · {note.readTime}
+                      <div className="text-[12px] uppercase tracking-wider text-muted mt-3">
+                        {fmtDate(note.date)}
                       </div>
                       {!isExpanded && (
                         <p className="font-serif text-lg text-muted leading-relaxed mt-5">
@@ -191,19 +218,40 @@ export default function App() {
         {/* ABOUT */}
         {activeTab === 'about' && (
           <section className="py-16 max-w-[42em]">
-            <div className="border-b border-line pb-6">
-              <h2 className="font-serif font-semibold text-3xl tracking-tight text-ink">{RESUME_DATA.name}</h2>
-              <p className="text-muted text-sm mt-2">{RESUME_DATA.title} — {RESUME_DATA.location}</p>
+            <h1 className="font-serif font-semibold text-4xl tracking-tight text-ink mb-2">About me</h1>
+            <p className="text-muted text-sm">{RESUME_DATA.title} · {RESUME_DATA.location}</p>
+            
+            <div className="mt-10 space-y-10">
+              <div>
+                <p className="font-serif text-lg text-prose leading-relaxed">
+                  {RESUME_DATA.summary}
+                </p>
+              </div>
+
+              <div>
+                <h2 className="font-serif font-semibold text-xl text-ink mb-3">What I'm exploring</h2>
+                <p className="font-serif text-lg text-muted leading-relaxed">
+                  I'm interested in how AI is changing software engineering—the way we build, debug, and understand systems. I'm also thinking about how we develop our abilities, form our own understanding, and think independently in a world where information is increasingly easy to generate but harder to trust.
+                </p>
+              </div>
+
+              <div>
+                <h2 className="font-serif font-semibold text-xl text-ink mb-3">Why I write</h2>
+                <p className="font-serif text-lg text-muted leading-relaxed">
+                  Writing is a way for me to examine my experiences, organize my thoughts, and develop my own perspectives. By writing about what I build and learn, I hope to discover what I actually think—and maybe help others do the same.
+                </p>
+              </div>
+
+              <div className="border-t border-line pt-8">
+                <h2 className="font-serif font-semibold text-xl text-ink mb-4">Connect</h2>
+                <a
+                  href={`mailto:${RESUME_DATA.email}`}
+                  className="inline-block text-sm font-medium text-accent border border-line rounded-md px-4 py-2 hover:border-accent transition-colors"
+                >
+                  Email me →
+                </a>
+              </div>
             </div>
-            <p className="font-serif text-lg text-prose leading-relaxed mt-7">
-              {RESUME_DATA.summary}
-            </p>
-            <a
-              href={`mailto:${RESUME_DATA.email}`}
-              className="inline-block mt-7 text-sm font-medium text-accent border border-line rounded-md px-4 py-2 hover:border-accent transition-colors"
-            >
-              Email {RESUME_DATA.name.split(' ')[0]} →
-            </a>
           </section>
         )}
 
@@ -211,9 +259,9 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-line mt-12 py-10">
-        <div className="max-w-[1100px] mx-auto px-6 sm:px-10 flex justify-between items-center text-sm text-faint">
+        <div className="max-w-[1100px] mx-auto px-6 sm:px-10 flex justify-between items-center text-sm text-muted">
           <span>{SITE_CONFIG.siteName}</span>
-          <span className="text-muted">Truth &amp; Verification</span>
+          <span>Stay Curious. Think Independently.</span>
         </div>
       </footer>
 

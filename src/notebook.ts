@@ -50,9 +50,9 @@ export interface ReadingNote {
 
 export const RESUME_DATA = {
   name: 'Isabel Ke',
-  title: 'Engineer & Systems Thinker',
+  title: 'Software Engineer',
   location: 'Calgary, Canada',
   email: 'isabelkeyan@gmail.com',
   summary:
-    'I write about how building with AI changes engineering work in practice. This notebook follows real projects, verification work, reliability lessons, and the engineering judgment behind what I build.',
+    'I am a software engineer with a background in backend development and systems thinking. I write about my experiences, observations, and reflections on how AI is changing the way we work, learn, and think.',
 };
