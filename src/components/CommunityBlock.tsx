@@ -24,6 +24,14 @@ export default function CommunityBlock({
       imageUpload: false,
       highlighter: false,
       previewMarked: false,
+      toolBars: [
+        'bold',
+        'italic',
+        'strikethrough',
+        'link',
+        'quote',
+        'code',
+      ],
     });
   }, [configured, term]);
 
