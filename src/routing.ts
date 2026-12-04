@@ -1,12 +1,30 @@
-export type AppRoute = 'home' | 'articles' | 'about';
+export type AppRoute = 'home' | 'articles' | 'about' | 'article';
 
-const APP_ROUTE_PATHS: Record<AppRoute, string> = {
+const APP_ROUTE_PATHS: Record<Exclude<AppRoute, 'article'>, string> = {
   home: '/',
   articles: '/articles',
   about: '/about',
 };
 
 const KNOWN_APP_PATHS = new Set(Object.values(APP_ROUTE_PATHS));
+const ARTICLE_PATH_PATTERN = /^\/articles\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+export function articleSlugForAppPath(appPath: string): string | null {
+  return normalizePath(appPath).match(ARTICLE_PATH_PATTERN)?.[1] ?? null;
+}
+
+export function articleAppPath(slug: string) {
+  return `/articles/${slug}`;
+}
+
+export function appPathForBrowserPath(pathname: string, basePath: string) {
+  return appPathFromBrowserPath(pathname, basePath);
+}
+
+export function browserPathForArticle(slug: string, basePath: string) {
+  const normalizedBasePath = normalizeBasePath(basePath);
+  return `${normalizedBasePath.slice(0, -1)}${articleAppPath(slug)}`;
+}
 
 function normalizePath(path: string) {
   if (!path || path === '/') {
@@ -51,6 +69,10 @@ export function routeForAppPath(appPath: string): AppRoute {
     return 'articles';
   }
 
+  if (articleSlugForAppPath(normalizedAppPath)) {
+    return 'article';
+  }
+
   if (normalizedAppPath === APP_ROUTE_PATHS.about) {
     return 'about';
   }
@@ -62,7 +84,7 @@ export function routeForBrowserPath(pathname: string, basePath: string): AppRout
   return routeForAppPath(appPathFromBrowserPath(pathname, basePath));
 }
 
-export function browserPathForRoute(route: AppRoute, basePath: string) {
+export function browserPathForRoute(route: Exclude<AppRoute, 'article'>, basePath: string) {
   const normalizedBasePath = normalizeBasePath(basePath);
   const appPath = APP_ROUTE_PATHS[route];
 
@@ -86,5 +108,5 @@ export function redirectAppPathFromSearch(search: string) {
   }
 
   const normalizedRedirectPath = normalizePath(redirectPath);
-  return KNOWN_APP_PATHS.has(normalizedRedirectPath) ? normalizedRedirectPath : null;
+  return KNOWN_APP_PATHS.has(normalizedRedirectPath) || articleSlugForAppPath(normalizedRedirectPath) ? normalizedRedirectPath : null;
 }

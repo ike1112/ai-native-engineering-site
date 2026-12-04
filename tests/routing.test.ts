@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  articleSlugForAppPath,
+  browserPathForArticle,
   browserPathForRoute,
   redirectAppPathFromSearch,
   routeForAppPath,
@@ -31,4 +33,12 @@ test('routeForAppPath falls back to home for unknown app routes', () => {
   assert.equal(routeForAppPath('/articles'), 'articles');
   assert.equal(routeForAppPath('/about'), 'about');
   assert.equal(routeForAppPath('/anything-else'), 'home');
+});
+
+test('article routes resolve slugs and build base-path-aware hrefs', () => {
+  assert.equal(routeForAppPath('/articles/detector/'), 'article');
+  assert.equal(articleSlugForAppPath('/articles/detector'), 'detector');
+  assert.equal(articleSlugForAppPath('/articles/Bad Slug'), null);
+  assert.equal(browserPathForArticle('detector', '/ai-native-engineering-site/'), '/ai-native-engineering-site/articles/detector');
+  assert.equal(redirectAppPathFromSearch('?redirect=%2Farticles%2Fdetector'), '/articles/detector');
 });

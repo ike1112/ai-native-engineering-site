@@ -17,7 +17,9 @@ export const NOTES_DATA = [
       "ai",
       "thinking",
       "discernment"
-    ]
+    ],
+    "cover": "",
+    "coverAlt": ""
   },
   {
     "id": "system-walkthrough",
@@ -32,7 +34,9 @@ export const NOTES_DATA = [
       "engineering",
       "ai",
       "systems"
-    ]
+    ],
+    "cover": "",
+    "coverAlt": ""
   }
 ] as const;
 

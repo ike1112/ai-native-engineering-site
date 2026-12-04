@@ -90,10 +90,18 @@ async function readMarkdownFiles(directory) {
   }
 }
 
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 function parseEssay(filePath, source) {
   const { data, content } = matter(source);
+  const id = createId(data, filePath);
+  if (!SLUG_PATTERN.test(id)) {
+    throw new Error(
+      `Invalid article slug "${id}" in ${filePath}: use lowercase letters, numbers, and hyphens only.`,
+    );
+  }
   return {
-    id: createId(data, filePath),
+    id,
     status: data.status ?? 'published',
     title: data.title,
     date: data.date,
@@ -103,7 +111,19 @@ function parseEssay(filePath, source) {
     content,
     contentHtml: marked.parse(content),
     tags: ensureArray(data.tags),
+    cover: data.cover ?? '',
+    coverAlt: data.coverAlt ?? '',
   };
+}
+
+function assertUniqueSlugs(notes) {
+  const seen = new Set();
+  for (const note of notes) {
+    if (seen.has(note.id)) {
+      throw new Error(`Duplicate article slug "${note.id}". Each article needs a unique slug.`);
+    }
+    seen.add(note.id);
+  }
 }
 
 function parseBuildLog(filePath, source) {
@@ -188,6 +208,8 @@ export async function loadNotebookContent(contentRepoPath, { includeDrafts = fal
   const readingNotes = await Promise.all(
     learningNoteFiles.map(async (filePath) => parseLearningNote(filePath, await fs.readFile(filePath, 'utf8'))),
   );
+
+  assertUniqueSlugs(notes);
 
   return {
     notes: sortByDateDescending(selectVisible(notes, includeDrafts)).map(stripInternalFields),

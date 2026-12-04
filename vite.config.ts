@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {generateStaticPages} from './scripts/site/static-pages.mjs';
 import {resolveContentRepoPath, writeGeneratedContent} from './scripts/content/build-content.mjs';
 
 function notebookContentPlugin() {
@@ -11,15 +12,29 @@ function notebookContentPlugin() {
   // Local dev (`vite serve`) previews drafts; production builds exclude them so
   // a draft never reaches the live site until its status is flipped to published.
   let includeDrafts = false;
+  let isBuild = false;
+  let basePath = '/';
+  let outDir = 'dist';
+  let notes: any[] = [];
 
   const regenerate = async () => {
-    await writeGeneratedContent(contentRepoPath, {includeDrafts});
+    const result = await writeGeneratedContent(contentRepoPath, {includeDrafts});
+    notes = result.notes;
   };
 
   return {
     name: 'notebook-content-plugin',
     configResolved(config) {
       includeDrafts = config.command === 'serve';
+      isBuild = config.command === 'build';
+      basePath = config.base;
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // Emit per-page static HTML (with article-specific meta), RSS and sitemap so
+    // crawlers and direct visits work on GitHub Pages without running JavaScript.
+    async closeBundle() {
+      if (!isBuild) return;
+      await generateStaticPages({distDir: outDir, basePath, notes});
     },
     async buildStart() {
       await regenerate();
