@@ -44,6 +44,7 @@ jobs:
         env:
           CONTENT_REPO_PATH: engineering-notebook-content
           SITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_WALINE_SERVER_URL: ${{ secrets.VITE_WALINE_SERVER_URL }}
         run: |
           node ./scripts/content/build-content.mjs
           npm run build
