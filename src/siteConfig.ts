@@ -11,28 +11,9 @@ export const SITE_CONFIG = {
 };
 
 export const COMMUNITY_CONFIG = {
-  giscusRepo:
-    import.meta.env.VITE_GISCUS_REPO ?? 'ike1112/ai-native-engineering-site',
-  giscusRepoId:
-    import.meta.env.VITE_GISCUS_REPO_ID ?? 'R_kgDOTBRtyA',
-  giscusCategory:
-    import.meta.env.VITE_GISCUS_CATEGORY ?? 'Announcements',
-  giscusCategoryId:
-    import.meta.env.VITE_GISCUS_CATEGORY_ID ?? 'DIC_kwDOTBRtyM4C_4R5',
-  giscusMapping: import.meta.env.VITE_GISCUS_MAPPING ?? 'specific',
-  giscusStrict: import.meta.env.VITE_GISCUS_STRICT ?? '0',
-  giscusReactionsEnabled: import.meta.env.VITE_GISCUS_REACTIONS_ENABLED ?? '1',
-  giscusEmitMetadata: import.meta.env.VITE_GISCUS_EMIT_METADATA ?? '0',
-  giscusInputPosition: import.meta.env.VITE_GISCUS_INPUT_POSITION ?? 'top',
-  giscusTheme: import.meta.env.VITE_GISCUS_THEME ?? 'light',
-  giscusLang: import.meta.env.VITE_GISCUS_LANG ?? 'en',
+  walineServerUrl: import.meta.env.VITE_WALINE_SERVER_URL ?? '',
 };
 
-export function hasGiscusConfig() {
-  return Boolean(
-    COMMUNITY_CONFIG.giscusRepo &&
-      COMMUNITY_CONFIG.giscusRepoId &&
-      COMMUNITY_CONFIG.giscusCategory &&
-      COMMUNITY_CONFIG.giscusCategoryId,
-  );
+export function hasWalineConfig() {
+  return Boolean(COMMUNITY_CONFIG.walineServerUrl);
 }

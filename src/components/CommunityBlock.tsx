@@ -1,5 +1,7 @@
-import Giscus from '@giscus/react';
-import { COMMUNITY_CONFIG, hasGiscusConfig } from '../siteConfig';
+import { useEffect, useRef } from 'react';
+import { init } from '@waline/client';
+import { COMMUNITY_CONFIG, hasWalineConfig } from '../siteConfig';
+import '@waline/client/style';
 
 type CommunityBlockProps = {
   term: string;
@@ -8,7 +10,19 @@ type CommunityBlockProps = {
 export default function CommunityBlock({
   term,
 }: CommunityBlockProps) {
-  const configured = hasGiscusConfig();
+  const configured = hasWalineConfig();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!configured || !containerRef.current) return;
+
+    init({
+      el: containerRef.current,
+      serverURL: COMMUNITY_CONFIG.walineServerUrl,
+      path: term || window.location.pathname,
+      lang: 'en',
+    });
+  }, [configured, term]);
 
   return (
     <section className="pt-8 border-t border-zinc-200 space-y-4">
@@ -18,35 +32,15 @@ export default function CommunityBlock({
 
       {configured ? (
         <div className="rounded-xl border border-zinc-200 bg-white p-3 sm:p-5">
-          <Giscus
-            id={`giscus-${term}`}
-            repo={COMMUNITY_CONFIG.giscusRepo! as `${string}/${string}`}
-            repoId={COMMUNITY_CONFIG.giscusRepoId!}
-            category={COMMUNITY_CONFIG.giscusCategory!}
-            categoryId={COMMUNITY_CONFIG.giscusCategoryId!}
-            mapping={
-              COMMUNITY_CONFIG.giscusMapping as
-                | 'pathname'
-                | 'url'
-                | 'title'
-                | 'og:title'
-                | 'specific'
-                | 'number'
-            }
-            term={term}
-            strict={COMMUNITY_CONFIG.giscusStrict as '0' | '1'}
-            reactionsEnabled={COMMUNITY_CONFIG.giscusReactionsEnabled as '0' | '1'}
-            emitMetadata={COMMUNITY_CONFIG.giscusEmitMetadata as '0' | '1'}
-            inputPosition={COMMUNITY_CONFIG.giscusInputPosition as 'top' | 'bottom'}
-            theme={COMMUNITY_CONFIG.giscusTheme}
-            lang={COMMUNITY_CONFIG.giscusLang}
-            loading="lazy"
-          />
+          <div ref={containerRef} />
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-4 sm:p-5 space-y-2">
           <p className="font-serif text-sm font-semibold text-zinc-950">
-            Comments are almost ready, but Giscus is not configured yet.
+            Comments are almost ready, but Waline is not configured yet.
+          </p>
+          <p className="text-sm text-zinc-600">
+            Set the <code className="font-mono bg-zinc-100 px-2 py-1 rounded">VITE_WALINE_SERVER_URL</code> environment variable to get started.
           </p>
         </div>
       )}
