@@ -21,6 +21,9 @@ export default function CommunityBlock({
       serverURL: COMMUNITY_CONFIG.walineServerUrl,
       path: term || window.location.pathname,
       lang: 'en',
+      imageUpload: false,
+      highlighter: false,
+      previewMarked: false,
     });
   }, [configured, term]);
 
